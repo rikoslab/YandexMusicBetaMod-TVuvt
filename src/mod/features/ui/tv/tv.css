@@ -1,0 +1,385 @@
+/* Keep host focus indicators and Radix portal overrides scoped to TV mode. */
+:root[data-ymtv] {
+  --tv-size: min(1.55vw, 2.85vh);
+  --tv-color: var(--yandexMusicModAccent, #7bd4ff);
+  --tv-focus: max(2px, 0.2vw) solid #fff;
+}
+
+:root[data-ymtv] :focus-visible,
+[data-ymtv-sheet] :focus {
+  outline: var(--tv-focus);
+  outline-offset: 0.18vw;
+  box-shadow: 0 0 0 0.25vw #0c1019;
+}
+
+.ymtv-fallback {
+  position: fixed;
+  top: 3vh;
+  left: 3vw;
+  z-index: 99989;
+  background: #141d2b;
+  color: #fff;
+  border-radius: 3em;
+}
+
+[data-ymtv-sheet],
+:root[data-ymtv] :is([data-slot="alert-dialog-content"], [data-slot="select-content"]) {
+  --foreground: #f3f6ff;
+  --background: #101520;
+  --card: #283448;
+  --muted: #3b4557;
+  --muted-foreground: #b7c2d7;
+  --border: #374357;
+  --primary: var(--tv-color);
+  --primary-foreground: #0b111b;
+  --popover: #192235;
+  --popover-foreground: #fff;
+  --accent: #354465;
+  --accent-foreground: #fff;
+  color: var(--foreground);
+  font-size: var(--tv-size);
+  line-height: 1.35;
+  color-scheme: dark;
+}
+
+[data-ymtv-sheet] {
+  display: grid;
+  grid-template-rows: auto minmax(0, 1fr) auto;
+  inset: 0;
+  width: 100vw;
+  max-width: none;
+  height: 100vh;
+  padding: 0 4.1vw;
+  background: radial-gradient(ellipse at 12% 8%, #142335, transparent 57%), #0b0f19;
+  animation: none;
+  transition: none;
+  -webkit-app-region: no-drag;
+}
+
+[data-ymtv-sheet] button {
+  cursor: pointer;
+  font-size: inherit;
+  scroll-margin: 0.6em;
+}
+[data-ymtv-sheet] button:disabled {
+  opacity: 0.4;
+  cursor: default;
+}
+[data-ymtv-sheet] button svg,
+.ymtv-card h2 svg {
+  width: 1.26em;
+  height: 1.26em;
+  flex-shrink: 0;
+}
+
+.ymtv-header,
+.ymtv-footer,
+.ymtv-footer > span,
+.ymtv-actions,
+.ymtv-transport {
+  display: flex;
+  align-items: center;
+  gap: 0.65em;
+}
+.ymtv-header {
+  min-height: 14vh;
+  white-space: nowrap;
+}
+.ymtv-header img {
+  width: 2.35em;
+  height: 2.35em;
+}
+.ymtv-header strong {
+  font-size: 1.25em;
+  letter-spacing: -0.035em;
+}
+.ymtv-tv {
+  border-radius: 0.35em;
+  background: var(--tv-color);
+  color: #0b111b;
+  padding: 0.12em 0.42em;
+  font-size: 0.76em;
+  font-weight: 800;
+}
+.ymtv-header small {
+  color: #a6b3ca;
+  font-size: 0.78em;
+}
+.ymtv-actions,
+.ymtv-transport {
+  margin-left: auto;
+  font-size: 0.86em;
+}
+.ymtv-actions button,
+.ymtv-transport button,
+.ymtv-body [role="tab"] {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  gap: 0.65em;
+  background: #202a3b;
+  border-radius: 0.75em;
+  min-width: 2.8em;
+  min-height: 2.8em;
+  font-weight: 550;
+  padding: 0 0.75em;
+}
+.ymtv-actions button:last-child {
+  color: var(--tv-color);
+}
+.ymtv-body {
+  display: grid;
+  grid-template-columns: 28% minmax(0, 1fr);
+  gap: 2.4vw;
+  margin: 0 -0.55em;
+}
+.ymtv-body nav,
+.ymtv-page {
+  padding: 0.55em;
+  overflow-y: auto;
+  overscroll-behavior: contain;
+  scrollbar-color: #435169 transparent;
+  scrollbar-width: thin;
+}
+.ymtv-body [role="tab"] {
+  width: 100%;
+  min-height: 3.36em;
+  padding: 0 0.92em;
+  margin-bottom: 0.52em;
+  gap: 0.85em;
+  color: #c4cde0;
+  background: transparent;
+  justify-content: flex-start;
+  text-align: left;
+}
+.ymtv-body [role="tab"] svg:last-child {
+  margin-left: auto;
+  width: 0.96em;
+  opacity: 0;
+}
+.ymtv-body [role="tab"][aria-selected="true"] {
+  background: var(--tv-color);
+  color: #081622;
+  font-weight: 650;
+}
+.ymtv-body [role="tab"][aria-selected="true"] svg:last-child {
+  opacity: 1;
+}
+.ymtv-body button[role="tab"][aria-selected="false"]:hover,
+.ymtv-actions button:hover,
+.ymtv-transport button:hover {
+  background: #304057;
+}
+
+.ymtv-page[hidden] {
+  display: none;
+}
+.ymtv-card {
+  padding: 1.3em;
+  background: #161e2d;
+  border: 1px solid #ffffff12;
+  border-radius: 1.1em;
+  margin-bottom: 1em;
+}
+.ymtv-card:last-child {
+  margin-bottom: 0;
+}
+.ymtv-card h2 {
+  display: flex;
+  align-items: center;
+  gap: 0.6em;
+  font-size: 1.32em;
+  line-height: 1.25;
+  font-weight: 650;
+  letter-spacing: -0.025em;
+  margin-bottom: 0.7em;
+}
+.ymtv-card h2 svg {
+  color: var(--tv-color);
+  width: 1em;
+}
+#ymtv-panel-theme .ymtv-card:first-child h2 {
+  min-height: 4.45em;
+  margin: -0.985em -0.985em 0.95em;
+  padding: 0 0.985em;
+  border-radius: 0.83em 0.83em 0 0;
+  background:
+    url("./wave.svg") no-repeat right center / auto 100%,
+    linear-gradient(108deg, #1a334d, #202d56 70%, #443468);
+}
+.ymtv-card > div {
+  padding: 0;
+}
+.ymtv-card :is(.gap-3, .gap-4, .gap-5) {
+  gap: 0.84em;
+}
+.ymtv-card :is(label, .text-sm, [data-slot="alert-description"]) {
+  font-size: inherit;
+  line-height: 1.35;
+}
+.ymtv-card [data-slot="alert"] {
+  padding: 0.85em;
+  background: #101827;
+  color: #c4cee2;
+}
+.ymtv-card [data-slot="alert"] svg {
+  margin-top: 0.2em;
+}
+.ymtv-card :is([data-slot="button"], [data-slot="tooltip-trigger"], input, [data-slot="select-trigger"]),
+:root[data-ymtv] [data-slot="alert-dialog-content"] button {
+  min-height: 2.75em;
+  min-width: 2.75em;
+  font-size: inherit;
+  border-radius: 0.65em;
+  line-height: 1.3;
+  white-space: normal;
+  height: auto;
+  padding-block: 0.5em;
+}
+.ymtv-card :is(input, [data-slot="select-trigger"]) {
+  background: #101827;
+  border-color: #495468;
+}
+.ymtv-card span:has(+ [data-slot="select-trigger"]) {
+  min-width: 5em;
+}
+.ymtv-card [data-slot="select-trigger"] {
+  padding: 0.6em 1em;
+}
+.ymtv-card div:has(> [data-slot="switch"]) {
+  padding: 0.68em 0.96em;
+  border-radius: 0.75em;
+  background: #232d40;
+  margin: 0;
+  min-height: 3.05em;
+}
+.ymtv-card [data-slot="switch"] {
+  order: 2;
+  margin-left: auto;
+  width: 2.6em;
+  height: 1.52em;
+  border: 0;
+  padding: 0.18em;
+  background: #58637a;
+}
+.ymtv-card [data-slot="switch-thumb"] {
+  width: 1.16em;
+  height: 1.16em;
+  background: #fff;
+  translate: none;
+}
+.ymtv-card [data-slot="switch"][data-state="checked"] {
+  background: var(--tv-color);
+}
+.ymtv-card [data-slot="switch-thumb"][data-state="checked"] {
+  transform: translateX(1.08em);
+  background: #101827;
+}
+.ymtv-card div:has(> [data-slot="switch"]:focus) {
+  outline: var(--tv-focus);
+  outline-offset: 0.15vw;
+  background: #2b3a53;
+}
+[data-ymtv-sheet] .ymtv-card [data-slot="switch"]:focus {
+  outline: none;
+  box-shadow: none;
+}
+.ymtv-card .grid-cols-6 {
+  gap: 0.7em;
+  padding: 0.15em;
+}
+#ymtv-panel-theme button[aria-pressed] {
+  width: 100%;
+  height: 2.4em;
+  border-radius: 0.65em;
+  border-color: transparent;
+}
+#ymtv-panel-theme button[aria-pressed="true"]::after {
+  content: "✓";
+  display: inline-grid;
+  place-items: center;
+  width: 1.35em;
+  height: 1.35em;
+  color: #fff;
+  background: #111827;
+  border-radius: 50%;
+}
+.ymtv-card [data-slot="slider"] {
+  width: 94%;
+  min-height: 2em;
+}
+.ymtv-card [data-slot="slider-thumb"] {
+  width: 1.35em;
+  height: 1.35em;
+  background: var(--tv-color);
+}
+.ymtv-card [data-slot="slider-track"] {
+  height: 0.46em;
+}
+:root[data-ymtv] [data-slot="select-content"] {
+  z-index: 99996;
+}
+:root[data-ymtv] [data-slot="select-item"] {
+  font-size: inherit;
+  padding: 0.65em 2em 0.65em 0.8em;
+}
+:root[data-ymtv] [data-slot="select-item"]:focus {
+  background: var(--tv-color);
+  color: #081622;
+  outline-offset: -0.12em;
+}
+:root[data-ymtv] [data-slot="alert-dialog-content"] {
+  max-width: 30em;
+  padding: 1.6em;
+  gap: 1em;
+}
+:root[data-ymtv] [data-slot="alert-dialog-description"] {
+  font-size: inherit;
+}
+:root[data-ymtv] [data-slot="alert-dialog-title"] {
+  font-size: 1.26em;
+}
+.ymtv-footer {
+  min-height: 12vh;
+  gap: 1.75em;
+  color: #b5bfd3;
+}
+.ymtv-footer > span {
+  font-size: 0.85em;
+}
+.ymtv-footer kbd svg {
+  width: 1.3em;
+  height: 1.3em;
+}
+.ymtv-footer kbd {
+  border-radius: 0.42em;
+  padding: 0.22em 0.52em;
+  font: inherit;
+  font-weight: 650;
+  color: #edf1ff;
+  border: 1px solid #59657d;
+}
+.ymtv-transport button {
+  border-radius: 50%;
+  color: #fff;
+}
+.ymtv-transport button:nth-child(2) {
+  background: #eff6ff;
+  color: #131a28;
+}
+
+#ymtv-panel-experiments [data-slot="scroll-area"] {
+  height: 26vh;
+}
+#ymtv-panel-experiments button[aria-pressed="true"] {
+  background: #354465;
+}
+#ymtv-panel-experiments textarea {
+  padding: 0.9em;
+  height: 26vh;
+  border-radius: 0.65em;
+  border: 1px solid #495468;
+  background: #101827;
+  font: 0.95em/1.35 monospace;
+  resize: none;
+}

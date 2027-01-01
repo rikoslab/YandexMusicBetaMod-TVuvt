@@ -1,0 +1,24 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 450 160" fill="none">
+  <defs>
+    <linearGradient id="wave">
+      <stop stop-color="#3cc8ff" stop-opacity="0"/>
+      <stop offset=".3" stop-color="#45d2ff"/>
+      <stop offset=".68" stop-color="#9290ff"/>
+      <stop offset="1" stop-color="#f292ff"/>
+    </linearGradient>
+    <path id="line" d="M0 90 C95 90 92 13 170 80 S259 150 315 59 S390 12 458 79" stroke="url(#wave)" stroke-width="1.6"/>
+    <g id="band">
+      <use href="#line"/>
+      <use href="#line" transform="translate(0 5) skewX(1.7)"/>
+      <use href="#line" transform="translate(0 10) skewX(3.4)"/>
+      <use href="#line" transform="translate(0 15) skewX(5.1)"/>
+    </g>
+  </defs>
+  <g transform="translate(0 -24)">
+    <use href="#band" opacity=".45"/>
+    <use href="#band" transform="translate(0 20) skewX(6.8)" opacity=".85"/>
+    <use href="#band" transform="translate(0 40) skewX(13.6)"/>
+    <use href="#band" transform="translate(0 60) skewX(20.4)" opacity=".65"/>
+    <use href="#band" transform="translate(0 80) skewX(27.2)" opacity=".3"/>
+  </g>
+</svg>

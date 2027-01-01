@@ -306,7 +306,7 @@ export function Downloader() {
         <div className="flex gap-4 items-center justify-center">
           <span className="text-sm text-foreground">Скачать</span>
           <Select value={downloadType.toString()} onValueChange={(value) => setDownloadType(parseInt(value, 10))}>
-            <SelectTrigger className="text-foreground w-full">
+            <SelectTrigger aria-label="Что скачать" className="text-foreground w-full">
               <SelectValue className="text-foreground" />
             </SelectTrigger>
             <SelectContent>
@@ -328,7 +328,7 @@ export function Downloader() {
         <div className="flex gap-4 items-center justify-center">
           <span className="text-sm text-foreground">Качество</span>
           <Select value={downloadQuality} onValueChange={(value) => setDownloadQuality(value as QualityEnum)}>
-            <SelectTrigger className="text-foreground w-full">
+            <SelectTrigger aria-label="Качество" className="text-foreground w-full">
               <SelectValue className="text-foreground" />
             </SelectTrigger>
             <SelectContent>
@@ -350,11 +350,12 @@ export function Downloader() {
             placeholder="Выберите папку для загрузки"
           />
           <Tooltip>
-            <TooltipTrigger>
+            <TooltipTrigger asChild>
               <Button
                 variant="outline"
                 size="sm"
                 className="p-2 h-9 w-9"
+                aria-label="Выбрать папку"
                 onClick={handleSelectFolder}
                 disabled={isDownloading}
               >
@@ -367,11 +368,12 @@ export function Downloader() {
           </Tooltip>
 
           <Tooltip>
-            <TooltipTrigger>
+            <TooltipTrigger asChild>
               <Button
                 variant="outline"
                 size="sm"
                 className="p-2 h-9 w-9"
+                aria-label="Открыть папку"
                 onClick={handleOpenFolder}
                 disabled={!downloadFolderPath}
               >

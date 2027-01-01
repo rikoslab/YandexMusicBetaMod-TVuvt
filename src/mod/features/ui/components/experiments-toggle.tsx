@@ -1,4 +1,4 @@
-import { useMemo, useState, useEffect, useRef, use } from "react";
+import { useContext, useMemo, useState, useEffect, useRef, use } from "react";
 import { useQuery } from "@tanstack/react-query";
 
 import { getAccountExperiments } from "~/mod/features/utils/api";
@@ -14,12 +14,14 @@ import { Input } from "@ui/components/ui/input";
 import { Tooltip, TooltipContent, TooltipTrigger } from "@ui/components/ui/tooltip";
 import { Label } from "@ui/components/ui/label";
 import { Switch } from "@ui/components/ui/switch";
+import { TvLayout } from "@ui/tv/mode";
 import { CodeEditor } from "@ui/components/ui/code-editor";
 import { ScrollArea } from "@ui/components/ui/scroll-area";
 import { Info, Search, TestTube, Circle, Trash2 } from "lucide-react";
 import { cn } from "../lib/utils";
 
 export function ExperimentsToggle() {
+  const tv = useContext(TvLayout);
   const [search, setSearch] = useState("");
   const [selectedExperimentId, setSelectedExperimentId] = useState<string>("");
   const [accountExperiments, setAccountExperiments] = useState<{ id: string; value: any }[]>([]);
@@ -197,6 +199,7 @@ export function ExperimentsToggle() {
               <div className="relative flex-1">
                 <Search className="absolute left-3 top-1/2 transform -translate-y-1/2 text-muted-foreground h-4 w-4" />
                 <Input
+                  aria-label="Поиск экспериментов"
                   placeholder="Поиск экспериментов..."
                   value={search}
                   onChange={(e) => setSearch(e.target.value)}
@@ -205,6 +208,7 @@ export function ExperimentsToggle() {
               </div>
               {accountExperimentsOverride.find((override) => override.id === selectedExperimentId) && (
                 <Button
+                  aria-label="Удалить переопределение"
                   variant="destructive"
                   size="icon"
                   onClick={async () => {
@@ -243,6 +247,7 @@ export function ExperimentsToggle() {
                       return (
                         <Button
                           key={experiment.id}
+                          aria-pressed={isSelected}
                           variant="ghost"
                           className="w-full max-w-full justify-start h-auto py-2 px-3 overflow-hidden whitespace-normal break-all"
                           style={isSelected ? { outline: "1px solid var(--border)" } : {}}
@@ -269,13 +274,23 @@ export function ExperimentsToggle() {
 
           {selectedExperimentId && currentExperiment && (
             <div className="flex flex-col gap-3">
-              <CodeEditor
-                id="experiment-editor"
-                value={editedValue}
-                onChange={(value: string | undefined) => setEditedValue(value || "")}
-                language="json"
-                className="h-[200px]"
-              />
+              {tv ? (
+                <textarea
+                  id="experiment-editor"
+                  aria-label="Значение эксперимента в формате JSON"
+                  spellCheck={false}
+                  value={editedValue}
+                  onChange={(event) => setEditedValue(event.currentTarget.value)}
+                />
+              ) : (
+                <CodeEditor
+                  id="experiment-editor"
+                  value={editedValue}
+                  onChange={(value: string | undefined) => setEditedValue(value || "")}
+                  language="json"
+                  className="h-[200px]"
+                />
+              )}
 
               <div className="flex gap-2">
                 <Button

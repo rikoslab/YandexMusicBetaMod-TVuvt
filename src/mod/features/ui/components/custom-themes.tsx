@@ -93,7 +93,15 @@ export function CustomThemes() {
             </Label>
 
             <AlertDialog open={showReloadConfirm} onOpenChange={setShowReloadConfirm}>
-              <AlertDialogContent>
+              <AlertDialogContent
+                onCloseAutoFocus={(event) => {
+                  const toggle = document.querySelector<HTMLElement>("[data-ymtv-sheet] #custom-colors-toggle");
+                  if (toggle) {
+                    event.preventDefault();
+                    toggle.focus();
+                  }
+                }}
+              >
                 <AlertDialogHeader>
                   <AlertDialogTitle>Требуется перезагрузка</AlertDialogTitle>
                   <AlertDialogDescription>
@@ -124,6 +132,8 @@ export function CustomThemes() {
               {ACCENT_COLORS.map((color) => (
                 <button
                   key={color}
+                  aria-label={`Цвет ${color}`}
+                  aria-pressed={selectedAccentColor === color}
                   className={`w-8 h-8 rounded-lg border-2 transition-all hover:scale-110 cursor-pointer ${
                     selectedAccentColor === color
                       ? "border-foreground shadow-md"

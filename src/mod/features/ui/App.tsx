@@ -4,7 +4,7 @@ import { useQuery } from "@tanstack/react-query";
 import { Sheet, SheetContent, SheetDescription, SheetTitle, SheetTrigger } from "@ui/components/ui/sheet";
 import { Tooltip, TooltipContent, TooltipTrigger } from "@ui/components/ui/tooltip";
 import { ScrollArea } from "@ui/components/ui/scroll-area";
-import { useEffect, useState } from "react";
+import { Fragment, useEffect, useRef, useState } from "react";
 import { createPortal } from "react-dom";
 import { Toaster } from "@ui/components/ui/sonner";
 
@@ -22,6 +22,10 @@ import { ScaleChanger } from "@ui/components/scale-changer";
 import { CustomThemes } from "@ui/components/custom-themes";
 import { NewYearSnowfall, NewYearSnowfallAnimation } from "@ui/components/snowfall-animation";
 
+import { TvMenu } from "./tv/menu";
+import { useTvMode } from "./tv/mode";
+import { focusControl } from "./tv/remote";
+import { Tv } from "lucide-react";
 import { Button } from "./components/ui/button";
 
 import logo from "@ui/assets/logo.webp?inline";
@@ -42,6 +46,9 @@ export default function App() {
   const [isSheetOpen, setIsSheetOpen] = useState(IS_DEV);
   const [devtoolsEnabled, setDevtoolsEnabled] = useState(false);
 
+  const { tv, changeMode } = useTvMode(isSheetOpen, setIsSheetOpen);
+  const previousFocus = useRef<HTMLElement | null>(null);
+
   const appMetaQuery = useQuery({
     queryKey: ["appMeta"],
     queryFn: async () => {
@@ -58,13 +65,17 @@ export default function App() {
   });
 
   useEffect(() => {
-    (async () => {
-      setDevtoolsEnabled((await window.yandexMusicMod.getStorageValue("devtools/enabled")) || false);
-    })();
-
-    window.yandexMusicMod.onStorageChanged((key: string, value: any) => {
-      if (key.includes("devtools/enabled")) setDevtoolsEnabled(value);
+    let active = true;
+    const stop: unknown = window.yandexMusicMod.onStorageChanged((key: string, value: boolean) => {
+      if (active && key.includes("devtools/enabled")) setDevtoolsEnabled(value);
     });
+    void Promise.resolve(window.yandexMusicMod.getStorageValue("devtools/enabled")).then((value) => {
+      if (active) setDevtoolsEnabled(Boolean(value));
+    });
+    return () => {
+      active = false;
+      if (typeof stop === "function") stop();
+    };
   }, []);
 
   useEffect(() => {
@@ -81,7 +92,8 @@ export default function App() {
           container.id = containerId;
           container.style.display = "flex";
           container.style.justifyContent = "center";
-
+        }
+        if (container.nextSibling !== targetElement) {
           targetElement.parentNode?.insertBefore(container, targetElement);
         }
         setMountNode(container);
@@ -113,7 +125,11 @@ export default function App() {
 
   const sheetTrigger = (
     <>
-      <SheetTrigger className="flex w-full items-center justify-center gap-2.5 rounded-full border-2 border-[var(--ym-outline-color-primary-disabled)] p-[5px] text-[var(--ym-controls-color-primary-text-enabled_variant)] transition-colors duration-100 ease-in-out hover:bg-[var(--ym-surface-color-primary-enabled-list)] px-6">
+      <SheetTrigger
+        aria-label="Меню мода"
+        data-ymtv-trigger={tv || undefined}
+        className="flex w-full items-center justify-center gap-2.5 rounded-full border-2 border-[var(--ym-outline-color-primary-disabled)] p-[5px] text-[var(--ym-controls-color-primary-text-enabled_variant)] transition-colors duration-100 ease-in-out hover:bg-[var(--ym-surface-color-primary-enabled-list)] px-6"
+      >
         <div
           className="h-[25px] w-[25px] bg-contain bg-no-repeat"
           style={{
@@ -121,134 +137,179 @@ export default function App() {
           }}
         ></div>
         <span className="trigger-text hidden lg:inline">Меню мода</span>
-        <Toaster position="bottom-right" />
       </SheetTrigger>
 
+      <Toaster position="bottom-right" />
       <NewYearSnowfallAnimation />
     </>
   );
 
+  const cards = {
+    downloads: <Downloader />,
+    snow: <NewYearSnowfall />,
+    discord: <DiscordRPC />,
+    collection: <AutoLiker />,
+    theme: <CustomThemes />,
+    font: <FontChanger />,
+    scale: <ScaleChanger />,
+    quality: <AutoBestQuality />,
+    settings: <Settings />,
+    devtools: <Devtools />,
+    experiments: devtoolsEnabled && <ExperimentsToggle />,
+  };
+  const update =
+    appMetaQuery.isSuccess &&
+    appMetaQuery.data?.modStable &&
+    appMetaQuery.data.modStable !== import.meta.env.VITE_MOD_VERSION
+      ? { version: appMetaQuery.data.modStable, url: appMetaQuery.data.downloadUrl }
+      : undefined;
+
   return (
     <ThemeProvider>
       <Sheet open={isSheetOpen} onOpenChange={setIsSheetOpen}>
-        {mountNode && createPortal(sheetTrigger, mountNode)}
-        <SheetContent side="left" className="w-full" onOpenAutoFocus={(e) => e.preventDefault()}>
-          <div
-            id="header"
-            className="flex items-center justify-between px-4"
-            style={{
-              height: "var(--ym-spacer-size-xxxl)",
-              backgroundColor: "var(--ym-background-color-primary-enabled-basic)",
+        {mountNode ? createPortal(sheetTrigger, mountNode) : tv && <div className="ymtv-fallback">{sheetTrigger}</div>}
+        {tv ? (
+          <SheetContent
+            side="left"
+            data-ymtv-sheet=""
+            onFocus={(event) => {
+              // Radix may return focus to the sheet after a focused action disables itself.
+              if (event.target === event.currentTarget) {
+                event.currentTarget.querySelector<HTMLElement>('[role="tab"][aria-selected="true"]')?.focus();
+              }
             }}
-          ></div>
-
-          <div className="bg-secondary/20 m-3 mb-0 flex justify-between rounded-md border px-4 py-2 shadow-sm">
-            <div className="flex items-center gap-2">
-              <div
-                className="h-6 w-6 bg-contain bg-no-repeat"
-                style={{
-                  backgroundImage: `url(${logo})`,
-                }}
-              />
-              <span className="text-foreground text-base font-semibold">Yandex Music Mod</span>
-              <span className="text-muted-foreground text-xs font-semibold">v{import.meta.env.VITE_MOD_VERSION}</span>
-            </div>
-
-            <div className="flex items-center gap-2">
-              <Tooltip>
-                <TooltipTrigger>
-                  <Button
-                    variant="outline"
-                    size="icon"
-                    onClick={() => window.open(DISCORD_INVITE_URL, "_blank", "noreferrer")}
-                  >
-                    <FaDiscord className="text-blue-500 h-[1.3rem]! w-[1.3rem]!" fill="currentColor" />
-                  </Button>
-                </TooltipTrigger>
-                <TooltipContent side="bottom">
-                  <p>Discord сервер</p>
-                </TooltipContent>
-              </Tooltip>
-
-              <Tooltip>
-                <TooltipTrigger>
-                  <Button
-                    variant="outline"
-                    size="icon"
-                    onClick={() => window.open(GITHUB_REPO_URL, "_blank", "noreferrer")}
-                  >
-                    <FaGithub className="text-foreground h-[1.3rem]! w-[1.3rem]!" fill="currentColor" />
-                  </Button>
-                </TooltipTrigger>
-                <TooltipContent side="bottom">
-                  <p>Исходный код на Github</p>
-                </TooltipContent>
-              </Tooltip>
-            </div>
-          </div>
-
-          <ScrollArea
-            className="flex h-full flex-col p-1 pt-0 overflow-hidden overflow-x-auto overflow-y-auto rounded-md"
-            viewportClassName="gap-2"
+            onOpenAutoFocus={(event) => {
+              event.preventDefault();
+              previousFocus.current = document.activeElement instanceof HTMLElement ? document.activeElement : null;
+            }}
+            onCloseAutoFocus={(event) => {
+              if (previousFocus.current?.isConnected && previousFocus.current !== document.body) {
+                focusControl(previousFocus.current, false);
+                if (document.activeElement === previousFocus.current) event.preventDefault();
+              }
+            }}
           >
-            {/* Проверка IP адреса на геолокацию, отключил за ненадобностью */}
-            {/* {devtoolsEnabled && <IPChecker />} */}
+            <SheetTitle className="sr-only">Настройки Yandex Music Mod</SheetTitle>
+            <SheetDescription className="sr-only">
+              Стрелки выбирают раздел, OK открывает настройки, Назад возвращает к разделам.
+            </SheetDescription>
+            <TvMenu
+              cards={cards}
+              logo={logo}
+              version={import.meta.env.VITE_MOD_VERSION ?? ""}
+              discord={DISCORD_INVITE_URL}
+              github={GITHUB_REPO_URL}
+              update={update}
+              onClose={() => setIsSheetOpen(false)}
+              onDesktop={() => changeMode(false)}
+            />
+          </SheetContent>
+        ) : (
+          <SheetContent side="left" className="w-full" onOpenAutoFocus={(e) => e.preventDefault()}>
+            <SheetTitle className="sr-only">Меню мода</SheetTitle>
+            <SheetDescription className="sr-only">Настройки Yandex Music Mod</SheetDescription>
+            <div
+              id="header"
+              className="flex items-center justify-between px-4"
+              style={{
+                height: "var(--ym-spacer-size-xxxl)",
+                backgroundColor: "var(--ym-background-color-primary-enabled-basic)",
+              }}
+            ></div>
 
-            {appMetaQuery.isSuccess &&
-              appMetaQuery.data &&
-              appMetaQuery.data.modStable !== import.meta.env.VITE_MOD_VERSION && (
+            <div className="bg-secondary/20 m-3 mb-0 flex justify-between rounded-md border px-4 py-2 shadow-sm">
+              <div className="flex items-center gap-2">
+                <div
+                  className="h-6 w-6 bg-contain bg-no-repeat"
+                  style={{
+                    backgroundImage: `url(${logo})`,
+                  }}
+                />
+                <span className="text-foreground text-base font-semibold">Yandex Music Mod</span>
+                <span className="text-muted-foreground text-xs font-semibold">v{import.meta.env.VITE_MOD_VERSION}</span>
+              </div>
+
+              <div className="flex items-center gap-2">
+                <Tooltip>
+                  <TooltipTrigger asChild>
+                    <Button
+                      variant="outline"
+                      size="icon"
+                      onClick={() => window.open(DISCORD_INVITE_URL, "_blank", "noreferrer")}
+                    >
+                      <FaDiscord className="text-blue-500 h-[1.3rem]! w-[1.3rem]!" fill="currentColor" />
+                    </Button>
+                  </TooltipTrigger>
+                  <TooltipContent side="bottom">
+                    <p>Discord сервер</p>
+                  </TooltipContent>
+                </Tooltip>
+
+                <Tooltip>
+                  <TooltipTrigger asChild>
+                    <Button
+                      variant="outline"
+                      size="icon"
+                      onClick={() => window.open(GITHUB_REPO_URL, "_blank", "noreferrer")}
+                    >
+                      <FaGithub className="text-foreground h-[1.3rem]! w-[1.3rem]!" fill="currentColor" />
+                    </Button>
+                  </TooltipTrigger>
+                  <TooltipContent side="bottom">
+                    <p>Исходный код на Github</p>
+                  </TooltipContent>
+                </Tooltip>
+              </div>
+            </div>
+
+            <Button className="mx-3" variant="outline" onClick={() => changeMode(true)} title="Alt + T">
+              <Tv /> Режим ТВ
+            </Button>
+            <ScrollArea
+              className="flex h-full flex-col p-1 pt-0 overflow-hidden overflow-x-auto overflow-y-auto rounded-md"
+              viewportClassName="gap-2"
+            >
+              {/* Проверка IP адреса на геолокацию, отключил за ненадобностью */}
+              {/* {devtoolsEnabled && <IPChecker />} */}
+
+              {update && (
                 <div
                   className="m-4 py-4 px-5 flex flex-row justify-center items-center gap-3 bg-secondary border-border rounded-xl hover:scale-105 transition-all cursor-pointer"
-                  onClick={() => window.open(appMetaQuery.data.downloadUrl, "_blank", "noreferrer")}
+                  onClick={() => window.open(update.url, "_blank", "noreferrer")}
                 >
                   <RxUpdate className="text-foreground h-[2.5rem]! w-[2.5rem]!" fill="currentColor" />
                   <div className="flex flex-col gap-1 justify-center items-start">
                     <span className="text-foreground text-base font-semibold">
-                      Доступно обновление v{appMetaQuery.data.modStable}
+                      Доступно обновление v{update.version}
                     </span>
                     <span className="text-muted-foreground text-sm">Нажмите, чтобы скачать новую версию мода</span>
                   </div>
                 </div>
               )}
 
-            <Downloader />
-            <NewYearSnowfall />
-            <DiscordRPC />
-            <AutoLiker />
-            <CustomThemes />
-            <FontChanger />
-            <ScaleChanger />
-            <AutoBestQuality />
+              {Object.entries(cards).map(([key, card]) => (
+                <Fragment key={key}>{card}</Fragment>
+              ))}
 
-            <Settings />
-            <Devtools />
-
-            {devtoolsEnabled && (
-              <>
-                <ExperimentsToggle />
-                {/* <Playground /> */}
-              </>
-            )}
-
-            <div className="flex flex-col gap-4 justify-center items-center m-6 ">
-              <div
-                className="py-3 px-2 w-full flex flex-row justify-center items-center gap-4 border-violet-400 border-1 rounded-xl hover:scale-105 transition-all cursor-pointer opacity-90 dark:opacity-100"
-                style={{
-                  backgroundImage: `url(${discordBg})`,
-                  backgroundSize: "contain",
-                  backgroundRepeat: "repeat-x",
-                  zoom: ".9",
-                }}
-                onClick={() => window.open(DISCORD_INVITE_URL, "_blank", "noreferrer")}
-              >
-                <FaDiscord className="text-white h-[2.5rem]! w-[2.5rem]!" fill="currentColor" />
-                <div className="flex flex-col gap-1 justify-center items-start">
-                  <span className="text-white text-lg font-semibold">Yandex Music Mod</span>
-                  <span className="text-slate-200 text-sm mt-[-3px]">Присоединяйтесь к нам в Discord</span>
+              <div className="flex flex-col gap-4 justify-center items-center m-6 ">
+                <div
+                  className="py-3 px-2 w-full flex flex-row justify-center items-center gap-4 border-violet-400 border-1 rounded-xl hover:scale-105 transition-all cursor-pointer opacity-90 dark:opacity-100"
+                  style={{
+                    backgroundImage: `url(${discordBg})`,
+                    backgroundSize: "contain",
+                    backgroundRepeat: "repeat-x",
+                    zoom: ".9",
+                  }}
+                  onClick={() => window.open(DISCORD_INVITE_URL, "_blank", "noreferrer")}
+                >
+                  <FaDiscord className="text-white h-[2.5rem]! w-[2.5rem]!" fill="currentColor" />
+                  <div className="flex flex-col gap-1 justify-center items-start">
+                    <span className="text-white text-lg font-semibold">Yandex Music Mod</span>
+                    <span className="text-slate-200 text-sm mt-[-3px]">Присоединяйтесь к нам в Discord</span>
+                  </div>
                 </div>
-              </div>
 
-              {/* <div
+                {/* <div
                 className="py-3 px-6 w-full flex flex-row justify-center items-center gap-4 border-amber-500 border-1 rounded-xl hover:scale-105 transition-all cursor-pointer opacity-90 dark:opacity-100"
                 style={{
                   backgroundImage: `url(${boostyBg})`,
@@ -264,18 +325,19 @@ export default function App() {
                   <span className="text-white/80 text-sm mt-[-3px]">Ранний доступ к обновлениям и роль в Discord</span>
                 </div>
               </div> */}
-            </div>
-          </ScrollArea>
+              </div>
+            </ScrollArea>
 
-          <div className="m-4 flex flex-row">
-            <Button variant="default" className="flex-1 opacity-0" onClick={() => setIsSheetOpen(false)}>
-              Сохранить
-            </Button>
-            <Button variant="outline" className="text-foreground flex-1" onClick={() => setIsSheetOpen(false)}>
-              Назад
-            </Button>
-          </div>
-        </SheetContent>
+            <div className="m-4 flex flex-row">
+              <Button variant="default" className="flex-1 opacity-0" onClick={() => setIsSheetOpen(false)}>
+                Сохранить
+              </Button>
+              <Button variant="outline" className="text-foreground flex-1" onClick={() => setIsSheetOpen(false)}>
+                Назад
+              </Button>
+            </div>
+          </SheetContent>
+        )}
       </Sheet>
     </ThemeProvider>
   );

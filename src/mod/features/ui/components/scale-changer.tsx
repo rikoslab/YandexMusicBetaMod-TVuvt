@@ -40,6 +40,7 @@ export function ScaleChanger() {
         </div>
 
         <Slider
+          aria-label="Размер интерфейса"
           defaultValue={[customScale]}
           value={[customScale]}
           min={0.3}
