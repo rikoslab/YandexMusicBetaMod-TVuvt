@@ -274,22 +274,23 @@ final class MenuView extends FrameLayout {
             art.setImageBitmap(tiles[i]);
             // Keep objects square when optional sections are hidden.
             tile.addView(art, new LayoutParams(u(Math.min(w, 222)), u(h), Gravity.END));
-            View shadow = new View(getContext());
-            shadow.setBackground(
-                    new GradientDrawable(
-                            GradientDrawable.Orientation.BOTTOM_TOP,
-                            new int[] {0xe609070e, 0x9909070e, 0x0009070e}));
-            tile.addView(shadow, new LayoutParams(-1, u(92), Gravity.BOTTOM));
             if (w > 222) {
                 View fade = new View(getContext());
                 fade.setBackground(
                         new GradientDrawable(
                                 GradientDrawable.Orientation.LEFT_RIGHT,
                                 new int[] {tones[i], tones[i] & 0x00ffffff}));
-                LayoutParams params = new LayoutParams(u(133), -1, Gravity.END);
+                LayoutParams params = new LayoutParams(u(222) - u(89), -1, Gravity.END);
                 params.rightMargin = u(89);
                 tile.addView(fade, params);
             }
+            // Shade the whole tile after blending the artwork into the background.
+            View shadow = new View(getContext());
+            shadow.setBackground(
+                    new GradientDrawable(
+                            GradientDrawable.Orientation.BOTTOM_TOP,
+                            new int[] {0xe609070e, 0x9909070e, 0x0009070e}));
+            tile.addView(shadow, new LayoutParams(-1, u(92), Gravity.BOTTOM));
             TextView title = text(TvMenu.TITLES[i], x + 17, 579, w - 24, 44, 22, WHITE);
             title.setLetterSpacing(-.025f);
             title.setImportantForAccessibility(IMPORTANT_FOR_ACCESSIBILITY_NO);
