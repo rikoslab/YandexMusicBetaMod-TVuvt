@@ -1,0 +1,31 @@
+plugins {
+    id 'com.android.application'
+}
+
+android {
+    namespace 'dev.rikoslab.yandexmodtv'
+    compileSdk 35
+    defaultConfig {
+        applicationId 'dev.rikoslab.yandexmodtv'
+        minSdk 23
+        targetSdk 35
+        versionCode 1
+        versionName '1.0.0'
+    }
+    compileOptions {
+        sourceCompatibility JavaVersion.VERSION_17
+        targetCompatibility JavaVersion.VERSION_17
+    }
+}
+
+dependencies {
+    testImplementation 'junit:junit:4.13.2'
+}
+
+// Package the same brand mark as the desktop fork, without bringing in Electron.
+def brand = tasks.register('syncDesktopBrand', Sync) {
+    from(rootProject.file('../yaicon.png'))
+    into(layout.buildDirectory.dir('generated/brand/res/drawable-nodpi'))
+}
+android.sourceSets.main.res.srcDir(layout.buildDirectory.dir('generated/brand/res'))
+tasks.named('preBuild').configure { dependsOn brand }

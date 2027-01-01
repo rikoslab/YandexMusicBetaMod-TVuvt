@@ -1,0 +1,16 @@
+<resources>
+    <string name="app_name" translatable="false">YandexMod TV</string>
+    <string name="loading">Загрузка Яндекс Музыки…　 •　 Назад — в меню</string>
+    <string name="account_loading">Открываем Яндекс ID…　 •　 Назад — закрыть</string>
+    <string name="account_tools">Стрелки — выбор　 •　 OK — нажать　 •　 Вниз — к странице</string>
+    <string name="keyboard_hint">Ввод с клавиатуры　 •　 Назад — скрыть клавиатуру</string>
+    <string name="signin_hint">Стрелки — курсор　 •　 OK — нажать　 •　 Зажмите OK для меню　 •　 Назад — закрыть</string>
+    <string name="cursor_hint">Указатель　 •　 OK — нажать　 •　 Зажмите OK для меню и плеера</string>
+    <string name="nav_hint">Стрелки — выбор　 •　 Зажмите OK для меню, плеера и указателя</string>
+    <style name="TV" parent="android:style/Theme.Material.NoActionBar">
+        <item name="android:windowBackground">#0D0D11</item>
+        <item name="android:colorAccent">#FED42B</item>
+        <!-- TvActivity hides the bars. FLAG_FULLSCREEN would prevent adjustResize on old TVs. -->
+        <item name="android:windowNoTitle">true</item>
+    </style>
+</resources>
