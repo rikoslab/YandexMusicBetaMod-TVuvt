@@ -1,0 +1,112 @@
+/* Standalone WebView has no host reset or Tailwind preflight. */
+* {
+  box-sizing: border-box;
+}
+html,
+body,
+h2,
+p {
+  margin: 0;
+}
+body {
+  background: #0b0f19;
+  font-family: inherit;
+  overflow: hidden;
+}
+button {
+  border: 0;
+  color: inherit;
+  font: inherit;
+  padding: 0;
+}
+#panel {
+  color: #f3f6ff;
+  font-size: var(--tv-size, 1.55vw);
+  line-height: 1.35;
+}
+#panel button:focus {
+  outline: 0.22vw solid white;
+  outline-offset: 0.18vw;
+  box-shadow: 0 0 0 0.25vw #0c1019;
+}
+#panel button:focus:disabled {
+  outline: none;
+}
+.swatches {
+  display: grid;
+  grid-template-columns: repeat(6, 1fr);
+  grid-gap: 0.7em;
+  margin-bottom: 1.1em;
+}
+.option,
+.scale {
+  display: flex;
+  width: 100%;
+  align-items: center;
+  justify-content: space-between;
+  min-height: 3.2em;
+  background: #232d40;
+  border-radius: 0.75em;
+  margin-top: 0.75em;
+}
+.option {
+  padding: 0.55em 1em;
+  text-align: left;
+}
+.option:focus {
+  background: #344660;
+}
+.option b {
+  color: var(--tv-color);
+}
+.option i {
+  display: block;
+  width: 2.6em;
+  padding: 0.18em;
+  border-radius: 1em;
+  background: #58637a;
+}
+.option i::before {
+  content: "";
+  display: block;
+  background: white;
+  width: 1.16em;
+  height: 1.16em;
+  border-radius: 50%;
+}
+.option[aria-checked="true"] i {
+  background: var(--tv-color);
+}
+.option[aria-checked="true"] i::before {
+  transform: translateX(1.08em);
+  background: #101827;
+}
+.scale button {
+  width: 3.2em;
+  height: 3.2em;
+  border-radius: 0.75em;
+  color: var(--tv-color);
+  background: #344660;
+}
+.ymtv-card p {
+  color: #c4cde0;
+  overflow-wrap: break-word;
+}
+@supports not selector(:has(*)) {
+  .ymtv-header > * + *,
+  .ymtv-body nav span,
+  .ymtv-transport button + button {
+    margin-left: 0.7em;
+  }
+  .ymtv-header .ymtv-actions {
+    margin-left: auto;
+  }
+  .ymtv-card h2 svg,
+  .ymtv-actions svg,
+  .ymtv-footer kbd {
+    margin-right: 0.6em;
+  }
+  .ymtv-footer > span {
+    margin-right: 1.4em;
+  }
+}

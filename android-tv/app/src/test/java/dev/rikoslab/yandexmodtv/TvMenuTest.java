@@ -144,4 +144,42 @@ public final class TvMenuTest implements TvMenu.Listener {
         assertEquals(Page.HOME, menu.page);
         assertFalse(menu.resumable);
     }
+
+    @Test
+    public void panelUsesExistingPreferencesAndRejectsOtherActions() {
+        menu.panelSetting("color3");
+        assertEquals(0, menu.accent);
+        press("menu");
+        menu.panelSetting("color3");
+        assertEquals(3, menu.accent);
+        assertEquals("preferences", event);
+        menu.panelSetting("show3");
+        menu.panelSetting("motion");
+        assertFalse(menu.motion);
+        assertFalse(menu.shown[3]);
+        event = null;
+        menu.panelSetting("remove");
+        menu.panelSetting("logout");
+        menu.panelSetting("show1");
+        menu.panelSetting("color9");
+        menu.panelSetting("https://example.org");
+        assertEquals(Page.SETTINGS, menu.page);
+        assertTrue(menu.shown[1]);
+        assertEquals(3, menu.accent);
+        assertNull(event);
+        press("back down right right right");
+        assertEquals("concerts", menu.active);
+    }
+
+    @Test
+    public void panelScaleIsBoundedAndReversible() {
+        press("menu");
+        for (int i = 0; i < 20; i++) menu.panelSetting("smaller");
+        assertEquals(80, menu.scale);
+        for (int i = 0; i < 20; i++) menu.panelSetting("larger");
+        assertEquals(135, menu.scale);
+        menu.panelSetting("normal");
+        assertEquals(100, menu.scale);
+        assertEquals("preferences", event);
+    }
 }

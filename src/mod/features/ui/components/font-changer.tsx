@@ -55,12 +55,14 @@ export function FontChanger() {
               }}
               disabled={!customFontEnabled}
             >
-              <SelectTrigger className="w-full text-foreground">
+              <SelectTrigger aria-label="Шрифт" className="w-full text-foreground">
                 <SelectValue placeholder="Выбрать шрифт" />
               </SelectTrigger>
               <SelectContent>
                 {availableFonts.map((font) => (
-                  <SelectItem value={font}>{font}</SelectItem>
+                  <SelectItem key={font} value={font}>
+                    {font}
+                  </SelectItem>
                 ))}
               </SelectContent>
             </Select>

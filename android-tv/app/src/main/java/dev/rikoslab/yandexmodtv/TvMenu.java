@@ -21,6 +21,8 @@ final class TvMenu {
         void action(String name, String value);
 
         void changed(boolean rebuild);
+
+        default void openPanel() {}
     }
 
     static final String[] SECTIONS = {"likes", "chart", "non-music", "kids", "concerts"};
@@ -174,7 +176,10 @@ final class TvMenu {
                 else screen(Page.HOME, "vibe");
                 break;
             case "menu":
-                if (page != Page.CONFIRM) screen(Page.SETTINGS, "color" + accent);
+                if (page != Page.CONFIRM) {
+                    screen(Page.SETTINGS, "color" + accent);
+                    listener.openPanel();
+                }
                 break;
             case "search":
                 if (page != Page.CONFIRM) screen(Page.SEARCH, "key11");
@@ -240,6 +245,29 @@ final class TvMenu {
             if (Arrays.asList(SECTIONS).contains(active)) lastTile = active;
             listener.changed(false);
             return;
+        }
+    }
+
+    // The offline panel shares the native settings screen and its save/reset path.
+    // Do not accept arbitrary routes or settings keys from a renderer.
+    void panelSetting(String id) {
+        if (page != Page.SETTINGS) return;
+        switch (id) {
+            case "smaller":
+            case "larger":
+            case "normal":
+                int next = "normal".equals(id) ? 100 : scale + ("larger".equals(id) ? 5 : -5);
+                scale = Math.max(80, Math.min(135, next));
+                save();
+                break;
+            case "color0": case "color1": case "color2":
+            case "color3": case "color4": case "color5":
+            case "show2": case "show3": case "show4":
+            case "paint": case "motion": case "font": case "reset":
+                activate(id);
+                break;
+            default:
+                break;
         }
     }
 

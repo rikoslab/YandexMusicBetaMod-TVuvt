@@ -1,6 +1,7 @@
 import { Accordion, AccordionContent, AccordionItem, AccordionTrigger } from "@ui/components/ui/accordion";
 import { cn } from "@ui/lib/utils";
-import { useState } from "react";
+import { TvLayout } from "@ui/tv/mode";
+import { useContext, useState } from "react";
 
 export function ExpandableCard(props: {
   opened?: boolean | undefined;
@@ -11,7 +12,19 @@ export function ExpandableCard(props: {
   contentClassName?: string | undefined;
   className?: string | undefined;
 }) {
-  const [value, setValue] = useState(Math.random().toString());
+  const [value] = useState(() => Math.random().toString());
+  const tv = useContext(TvLayout);
+  if (tv) {
+    return (
+      <section className="ymtv-card">
+        <h2>
+          {props.icon}
+          {props.title}
+        </h2>
+        {props.children}
+      </section>
+    );
+  }
 
   return (
     <Accordion

@@ -34,6 +34,7 @@ public final class TvActivity extends Activity implements TvMenu.Listener {
     private final WebKeyboard keyboard = new WebKeyboard();
     private final Rect visibleFrame = new Rect();
     private MenuView menu;
+    private TvPanel panel;
     private TvMenu model;
     private String lastPage, lastQuery;
     private FrameLayout container;
@@ -183,6 +184,74 @@ public final class TvActivity extends Activity implements TvMenu.Listener {
     @Override
     public void changed(boolean rebuild) {
         if (menu != null) menu.changed(rebuild);
+        if (panel != null) refreshPanel();
+    }
+
+    @Override
+    public void openPanel() {
+        if (panel != null || inMusic || isDestroyed()) return;
+        try {
+            panel = new TvPanel(this);
+            container.addView(panel);
+            menu.setImportantForAccessibility(View.IMPORTANT_FOR_ACCESSIBILITY_NO_HIDE_DESCENDANTS);
+            panel.requestFocus();
+            panel.start();
+        } catch (java.io.IOException | RuntimeException unavailable) {
+            // The underlying native screen stays usable on TVs without a WebView provider.
+            closePanel();
+        }
+    }
+
+    private void closePanel() {
+        if (panel == null) return;
+        TvPanel old = panel;
+        panel = null;
+        container.removeView(old);
+        old.release();
+        menu.setImportantForAccessibility(View.IMPORTANT_FOR_ACCESSIBILITY_AUTO);
+        menu.requestFocus();
+        cancelPress();
+    }
+
+    void refreshPanel() {
+        if (panel == null) return;
+        Playback play = model.playback;
+        try {
+            JSONObject controls = new JSONObject().put("title", play.title).put("artist", play.artist)
+                    .put("playing", play.playing).put("toggle", play.canToggle)
+                    .put("next", play.next).put("previous", play.previous);
+            panel.send(preferences().put("version", BuildConfig.VERSION_NAME)
+                    .put("player", controls).toString());
+        } catch (JSONException invalid) {
+            closePanel();
+        }
+    }
+
+    void panelCommand(String command) {
+        if (panel == null || model.page != TvMenu.Page.SETTINGS) return;
+        switch (command) {
+            case "classic":
+                closePanel();
+                break;
+            case "close":
+                closePanel();
+                model.key("back");
+                break;
+            case "toggle": case "previous": case "next":
+                action(command, "");
+                break;
+            case "player": case "search": case "account": case "logout":
+                closePanel();
+                model.activate(command);
+                break;
+            case "vibe": case "collection": case "chart": case "likes":
+                closePanel();
+                model.key("back");
+                action(command, "");
+                break;
+            default:
+                model.panelSetting(command);
+        }
     }
 
     private void message(String text) {
@@ -392,6 +461,7 @@ public final class TvActivity extends Activity implements TvMenu.Listener {
     }
 
     private void showMenu(String failure) {
+        closePanel();
         cancelPress();
         if (keyboard.update(false, SystemClock.uptimeMillis()) && music != null)
             music.keyboardChanged(false);
@@ -412,6 +482,10 @@ public final class TvActivity extends Activity implements TvMenu.Listener {
     }
 
     private void back() {
+        if (panel != null) {
+            panel.back();
+            return;
+        }
         if (opening != null) {
             removeLoadingScreen();
             return;
@@ -435,6 +509,25 @@ public final class TvActivity extends Activity implements TvMenu.Listener {
 
     @Override
     public boolean dispatchKeyEvent(KeyEvent event) {
+        if (panel != null) {
+            if (panel.key(event)) return true;
+            if (event.getKeyCode() == KeyEvent.KEYCODE_SEARCH) {
+                if (event.getAction() == KeyEvent.ACTION_DOWN) panelCommand("search");
+                return true;
+            }
+            // Media buttons still use the live player's existing transport.
+            switch (event.getKeyCode()) {
+                case KeyEvent.KEYCODE_MEDIA_PLAY_PAUSE:
+                case KeyEvent.KEYCODE_MEDIA_PLAY:
+                case KeyEvent.KEYCODE_MEDIA_PAUSE:
+                case KeyEvent.KEYCODE_MEDIA_NEXT:
+                case KeyEvent.KEYCODE_MEDIA_PREVIOUS:
+                    if (music == null || !music.ready()) return true;
+                    break;
+                default:
+                    return super.dispatchKeyEvent(event);
+            }
+        }
         int code = event.getKeyCode();
         boolean down = event.getAction() == KeyEvent.ACTION_DOWN;
         boolean first = down && event.getRepeatCount() == 0;
@@ -590,6 +683,7 @@ public final class TvActivity extends Activity implements TvMenu.Listener {
 
     @Override
     protected void onDestroy() {
+        closePanel();
         main.removeCallbacksAndMessages(null);
         container.removeAllViews();
         if (music != null) music.release(false);

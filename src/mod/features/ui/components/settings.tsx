@@ -70,7 +70,7 @@ export function Settings() {
 
         <div className="flex items-center gap-3">
           <Tooltip>
-            <TooltipTrigger className="w-full">
+            <TooltipTrigger asChild>
               <Button onClick={handleCopyAuthData} className="w-full">
                 Скопировать данные авторизации
               </Button>
